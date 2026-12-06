@@ -1,6 +1,6 @@
 # Internship Readiness and Application Workspace
 
-[Open the live application](https://internship-readiness-workspace-group23.damonsalvatore2112.chatgpt.site)
+[Open the live application](https://internship-readiness-workspace-group23.damonsalvatore2112.chatgpt.site) and [watch the captioned demo](https://internship-readiness-workspace-group23.damonsalvatore2112.chatgpt.site/demo).
 
 Group 23, CS3014 Applied HCI. Responsive, browser-local workspace for saving internship opportunities, assessing readiness and recording applications.
 
@@ -23,11 +23,9 @@ The application includes 16 routes. Filters, tracking, snapshots of document met
 - `dist/index.html` contains the application shell and native dialog.
 - `dist/style.css` contains the layout and accessible component styles.
 - `dist/app.js` contains route rendering, validation, sample data, local persistence and event handling.
+- `dist/Inter-Latin.woff` contains the bundled Inter font subset under its accompanying Open Font License.
 - `dist/sw.js` caches the application shell on secure origins.
 
-## Group and disclosure
+## Project credits
 
-- Hassan Irfan (24F-0782)
-- Sami (23F-0621)
-
-Confirm actual individual Phase 4 contributions before submission. ChatGPT assisted with application code, design production, browser verification and report preparation. The report records the prompt and purpose. The prototype uses the Group 23 wireframes as its design source.
+Individual contributions and student identifiers are recorded in the course report. ChatGPT assisted with application code, design production, browser verification and report preparation. The prototype extends the earlier Group 23 wireframes.

@@ -133,11 +133,11 @@ function dashboard(){
 function filtered(records,query){return records.filter(r=>[r.title,r.company,r.city].join(' ').toLowerCase().includes(query.toLowerCase()));}
 function roleList(){
   const v=view.filters||{};
-  let roles=filtered(empty()?[]:state.roles,v.search||'').filter(r=>(!v.stage||r.stage===v.stage)&&(!v.city||r.city===v.city)&&(!v.ready||(v.ready==='All met'?r.criteria.length&&r.criteria.every(c=>c.status==='Met'):r.criteria.some(c=>c.status===v.ready))));
+  let roles=filtered(empty()?[]:state.roles,v.search||'').filter(r=>(!v.stage||r.stage===v.stage)&&(!v.city||r.city===v.city)&&(!v.due||(v.due==='Due in 7 days'?r.date>=today&&r.date<=dateOffset(7):v.due==='Past deadline'?r.date<today:r.date>=today))&&(!v.ready||(v.ready==='All met'?r.criteria.length&&r.criteria.every(c=>c.status==='Met'):r.criteria.some(c=>c.status===v.ready))));
   if(v.order!=='Recently added') roles.sort((a,b)=>a.date.localeCompare(b.date));
   const filters='<form class="formrow" data-form="filter">'+field('Search saved roles','search',v.search)+field('Stage','stage',v.stage,'select',{values:[['','All stages'],'Saved',...stageNames]})+
     field('Location','city',v.city,'select',{values:[['','All locations'],...new Set(state.roles.map(r=>r.city).filter(Boolean))]})+field('Readiness','ready',v.ready,'select',{values:[['','All readiness'],'All met','Unsure','Unmet']})+
-    field('Sort by','order',v.order,'select',{values:['Deadline','Recently added']})+'<button class="primary">Apply filters</button>'+button('Clear filters','clear-filter','','text')+'</form>';
+    field('Deadline window','due',v.due,'select',{values:[['','All deadlines'],'Due in 7 days','Upcoming','Past deadline']})+field('Sort by','order',v.order,'select',{values:['Deadline','Recently added']})+'<button class="primary">Apply filters</button>'+button('Clear filters','clear-filter','','text')+'</form>';
   const cards=roles.map(r=>'<article class="panel"><div class="row"><div><h2>'+html(r.title)+'</h2><p class="muted">'+html([r.company,r.city,r.mode].filter(Boolean).join(' / '))+'</p><div class="chips">'+tag(r.stage)+tag('Deadline '+format(r.date),'neutral')+(r.criteria.length?tag(r.criteria.filter(c=>c.status==='Met').length+'/'+r.criteria.length+' met','neutral'):'')+(safeLink(r.source)?'<a href="'+html(safeLink(r.source))+'" target="_blank" rel="noopener noreferrer">Source</a>':'')+'</div></div>'+link('View role','role',r.id)+'</div></article>').join('');
   return heading('Saved Opportunities',roles.length+' '+(roles.length===1?'role':'roles')+' shown',link('Add opportunity','add','','primary'))+'<div class="stack">'+panel('Find a saved role',filters)+
     (previewState==='loading'?panel('Loading saved roles','<div class="skeleton"></div><div class="skeleton"></div>'):roles.length?cards:blank('No opportunities match','Clear filters or save a new role.',button('Clear filters','clear-filter')+link('Add opportunity','add')))+'</div>';
@@ -148,7 +148,7 @@ function details(r){
   return back('Opportunities','roles')+heading(r.title,[r.company,r.city,r.mode].filter(Boolean).join(' / '),'<div class="actions">'+link('Check eligibility','checks',r.id,'primary')+link('Plan application','plan',r.id)+'</div>')+
     (stale?message('Verify the original posting before relying on this deadline.'):'')+
     '<div class="two"><div class="stack">'+panel('Role summary','<p>'+html(r.notes||'No notes recorded for this role.')+'</p><div class="chips">'+tag(r.stage)+tag('Deadline '+format(r.date),'neutral')+'</div>')+
-    panel('Eligibility check',r.criteria.length?r.criteria.map(c=>subrow(c.text,'Personal assessment',tag(c.status,c.status==='Unsure'?'warn':c.status==='Unmet'?'bad':''))).join(''):blank('No criteria added','Add requirements from the original posting.',link('Add criteria','checks',r.id)))+
+    panel('Eligibility check',r.criteria.length?r.criteria.map(c=>subrow(c.text,'Personal assessment',tag(c.status,c.status==='Unsure'?'warn':c.status==='Unmet'?'bad':'done'))).join(''):blank('No criteria added','Add requirements from the original posting.',link('Add criteria','checks',r.id)))+
     '</div>'+panel('At a glance','<dl><dt>Deadline</dt><dd>'+format(r.date)+'</dd><dt>Work mode</dt><dd>'+html(r.mode||'Unspecified')+'</dd><dt>Stipend</dt><dd>'+html(r.stipend||'Unspecified')+'</dd><dt>Source</dt><dd>'+html(r.via||'Unspecified')+'</dd><dt>Added</dt><dd>'+format(r.added)+'</dd></dl><div class="actions" style="margin-top:15px">'+(safeLink(r.source)?'<a class="btn" href="'+html(safeLink(r.source))+'" target="_blank" rel="noopener noreferrer">Open original posting</a>'+button('Mark source verified','verify',r.id):'')+link('Edit opportunity','add',r.id)+'</div>')+'</div>';
 }
 function capture(r){
@@ -446,6 +446,8 @@ if(previewState==='error')view.errors={title:'Enter a role title.',consent:'Agre
 if(previewState==='complete') state.roles[0].tasks.forEach(t=>t.done=true);
 if(previewState==='filtered') view.stage='Applied';
 if(previewState==='focused') requestAnimationFrame(()=>$('#input-version')?.focus());
+if(previewState==='filled') view.values={title:'UX Design Intern',company:'Nexa Labs',city:'Lahore',date:dateOffset(2),source:'https://example.com/',mode:'Hybrid',via:'Company site'};
+if(previewState==='corrected') view.values={stage:'Applied',submitted:dateOffset(-1),channel:'Employer portal'};
 if(previewState==='urdu') state.profile.language='اردو';
 render();
 if(previewState==='confirm') {
